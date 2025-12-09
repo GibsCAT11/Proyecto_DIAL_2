@@ -34,30 +34,30 @@ export const getOrderDetails = async (req, res) => {
  */
 export const addOrderItem = async (req, res) => {
     try {
-        const orderId = req.params.orderId;
-        if (isNaN(orderId)) {
+        const order_id = req.params.id;
+        if (isNaN(order_id)) {
             return res.status(400).json({ error: 'The order ID is not valid.' });
         }
 
-        const { quantity, salePrice, productId } = req.body;
+        const { quantity, sale_price, product_id } = req.body;
 
-        if (!quantity || !salePrice || !productId) {
+        if (!quantity || !sale_price || !product_id) {
             return res.status(400).json({
                 error: 'Missing required fields: quantity, salePrice, and productId are required.'
             });
         }
 
-        const orderExists = await OrderDAO.getById(orderId);
+        const orderExists = await OrderDAO.getById(order_id);
         if (!orderExists) {
-            return res.status(404).json({ error: `Order with ID ${orderId} not found.` });
+            return res.status(404).json({ error: `Order with ID ${order_id} not found.` });
         }
 
         const detailData = new OrderDetail(
             null,     
             quantity,
-            salePrice,
-            orderId,
-            productId
+            sale_price,
+            order_id,
+            product_id
         );
 
         const newItemId = await OrderDetailDAO.addItem(detailData);
@@ -69,6 +69,6 @@ export const addOrderItem = async (req, res) => {
 
     } catch (err) {
         console.error(`Error in addOrderItem: ${err.message}`);
-        return res.status(500).json({ error: err.message });
+        return res.status(500).json({ "error": err.message });
     }
 };

@@ -42,6 +42,24 @@ class ProductDAO {
     }
 
     /**
+     * Busca un producto por su tienda.
+     * @param {number} id - ID de la tienda.
+     * @returns {Object|null} Producto o null si no existe.
+     */
+    static async getById(id) {
+        const db = await DBConnection.connect();
+
+        const [rows] = await db.execute(
+            `SELECT product_id, name, description, price, stock, store_id
+             FROM product WHERE store_id = ?`,
+            [id]
+        );
+
+        return rows || null;
+    }
+
+
+    /**
      * Obtiene todos los productos.
      * @returns {Array} Lista de productos.
      */

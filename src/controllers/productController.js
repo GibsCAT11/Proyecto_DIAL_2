@@ -58,6 +58,26 @@ export const getById = async (req, res) => {
     }
 };
 
+export const getByStoreId = async (req, res) => {
+    try {
+        const id = parseInt(req.params.id);
+
+        if (isNaN(id)) {
+            return res.status(400).json({ error: 'El ID de la tienda no es válido.' });
+        }
+
+        const product = await ProductDAO.getById(id);
+        if (!product) {
+            return res.status(404).json({ error: `La tienda con ID ${id} no encontrado.` });
+        }
+
+        return res.status(200).json(product);
+    } catch (err) {
+        console.error(`Error in getById: ${err.message}`);
+        return res.status(500).json({ error: err.message });
+    }
+};
+
 export const update = async (req, res) => {
     try {
         const id = parseInt(req.params.id);

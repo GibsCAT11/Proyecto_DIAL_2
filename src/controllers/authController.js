@@ -49,20 +49,13 @@ export const login = async (req, res) => {
             { expiresIn: '2h' }
         );
 
-        res.cookie("token", token, {
-            httpOnly: true,
-            secure: false,
-            sameSite: "lax",
-            Path: "/",
-            maxAge: 7200000
-        });
-
         res.status(200).json({
             message: 'Inicio de sesión exitoso',
             client: {
                 id: client.client_id,
                 name: client.name,
-                email: client.email
+                email: client.email,
+                token: token
             }
         });
     } catch (err) {

@@ -4,11 +4,11 @@ import orderDetailRouter from './orderDetailRoutes.js';
 
 const orderRouter = Router();
 
-orderRouter.get('/', orderController.getAllOrders);
-orderRouter.post('/', orderController.createOrder);
-orderRouter.get('/:id', orderController.getOrderById);
-orderRouter.put('/:id', orderController.updateOrder);
-orderRouter.patch('/:id/status', orderController.updateOrderStatus);
+orderRouter.get('/order', orderController.getAllOrders);
+orderRouter.post('/order', orderController.createOrder);
+orderRouter.get('order/:id', orderController.getOrderById);
+orderRouter.put('ordes/:id', orderController.updateOrder);
+orderRouter.patch('order/:id/status', orderController.updateOrderStatus);
 
 orderRouter.use('/:orderId/details', orderDetailRouter);
 
