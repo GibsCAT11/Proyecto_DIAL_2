@@ -54,6 +54,22 @@ class OrderDAO {
         return orders[0] || null;
     }
 
+      /**
+     * Finds an order by its ID.
+     * @param {number} id - IDStore.
+     * @returns {Object|null} The order object or null.
+     */
+    static async getByStoreId(id) {
+        const db = await DBConnection.connect();
+        const [orders] = await db.execute(
+            `SELECT order_id, order_date, state, total, store_id, pickup_code, pickup_date 
+             FROM client_order 
+             WHERE store_id = ?`,
+            [id]
+        );
+        return orders || null;
+    }
+
     /**
    * Finds an all order.
    * @returns {Array} List orders.

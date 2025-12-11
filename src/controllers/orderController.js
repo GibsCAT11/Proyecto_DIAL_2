@@ -102,6 +102,37 @@ export const getOrderByClientId = async (req, res) => {
 };
 
 /**
+ * Gets a single order by its ID.
+ * req.params.id 
+ */
+export const getOrderByStoreId = async (req, res) => {
+    try {
+        const id = req.params.id;
+        if (isNaN(id)) {
+            return res.status(400).json({
+                error: 'The order ID is not valid.'
+            });
+        }
+        
+        const orders = await OrderDAO.getByStoreId(id);
+        
+        if (!orders) {
+            return res.status(404).json({
+                error: `Order with ID ${id} not found.`
+            });
+        }
+        
+        return res.status(200).json(orders);
+
+    } catch (err) {
+        console.error(`Error in getOrderById: ${err.message}`);
+        return res.status(500).json({
+            error: err.message
+        });
+    }
+};
+
+/**
  * Gets all orders.
  */
 export const getAllOrders = async (req, res) => {

@@ -78,7 +78,7 @@ class StoreDAO {
 
             const fields = [];
             const values = [];
-            const validKeys = ['name', 'address', 'phone', 'schedule', "admin_id"]; 
+            const validKeys = ['name', 'address', 'phone', 'schedule']; 
             
             for (const [key, value] of Object.entries(data)) {
                 if (validKeys.includes(key) && value !== undefined && value !== null) {
