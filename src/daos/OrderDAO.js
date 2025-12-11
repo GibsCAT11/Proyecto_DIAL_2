@@ -1,5 +1,5 @@
 import DBConnection from '../db/connection.js';
-import { ORDER_STATES } from '../constants/orderStates.js'; 
+import { ORDER_STATES } from '../constants/orderStates.js';
 class OrderDAO {
     /**
      * Saves a new order to the database.
@@ -7,10 +7,10 @@ class OrderDAO {
      */
     static async create(orderData) {
         const db = await DBConnection.connect();
-        
+
         // Asignamos el estado por defecto del ENUM si no se proporciona
-        const orderState = orderData.state || ORDER_STATES.PENDING; 
-        
+        const orderState = orderData.state || ORDER_STATES.PENDING;
+
         const { order_date, total, client_id, store_id, pickup_code } = orderData;
 
         const [result] = await db.execute(
@@ -38,10 +38,26 @@ class OrderDAO {
         return orders[0] || null;
     }
 
-      /**
-     * Finds an all order.
-     * @returns {Array} List orders.
+    /**
+     * Finds an order by its ID.
+     * @param {number} id - Order ID (order_id).
+     * @returns {Object|null} The order object or null.
      */
+    static async getByClientId(id) {
+        const db = await DBConnection.connect();
+        const [orders] = await db.execute(
+            `SELECT order_id, order_date, state, total, store_id, pickup_code, pickup_date 
+             FROM client_order 
+             WHERE client_id = ?`,
+            [id]
+        );
+        return orders[0] || null;
+    }
+
+    /**
+   * Finds an all order.
+   * @returns {Array} List orders.
+   */
     static async getAll() {
         const db = await DBConnection.connect();
         const [orders] = await db.execute(
@@ -50,7 +66,7 @@ class OrderDAO {
         );
         return orders;
     }
-    
+
     /**
      * Updates the state and sets the pickup code and date.
      * @param {number} id - Order ID.
@@ -58,19 +74,41 @@ class OrderDAO {
      * @param {string|null} [pickupCode=null] - Security code.
      * @param {Date|null} [pickupDate=null] - Date of physical pickup.
      */
-    static async updateState(id, newState, pickupCode = null, pickupDate = null) {
+    static async updateState(id, newState = null, pickupCode = null, pickupDate = null) {
         const db = await DBConnection.connect();
-        
-        if (!Object.values(ORDER_STATES).includes(newState)) {
-             throw new Error(`Invalid order state: ${newState}`);
+
+        if (newState && !Object.values(ORDER_STATES).includes(newState)) {
+            throw new Error(`Invalid order state: ${newState}`);
         }
 
+        const fields = [];
+        const values = [];
+
+        if (newState) {
+            fields.push("state = ?");
+            values.push(newState);
+        }
+
+        if (pickupCode) {
+            fields.push("pickup_code = ?");
+            values.push(pickupCode);
+        }
+
+        if (pickupDate) {
+            fields.push("pickup_date = ?");
+            values.push(pickupDate);
+        }
+
+        if (fields.length === 0) return;
+
+        values.push(id);
+
         await db.execute(
-            `UPDATE client_order SET state = ?, pickup_code = ?, pickup_date = ? 
-             WHERE order_id = ?`,
-            [newState, pickupCode, pickupDate, id]
+            `UPDATE client_order SET ${fields.join(", ")} WHERE order_id = ?`,
+            values
         );
     }
+
 
 
     /**
@@ -109,8 +147,8 @@ class OrderDAO {
             for (const [key, value] of Object.entries(data)) {
                 if (value !== undefined && value !== null) {
                     // Prevenir la actualización del order_id
-                    if (key === 'order_id') continue; 
-                    
+                    if (key === 'order_id') continue;
+
                     fields.push(`${key} = ?`);
                     values.push(value);
                 }

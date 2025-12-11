@@ -71,6 +71,37 @@ export const getOrderById = async (req, res) => {
 };
 
 /**
+ * Gets a single order by its ID.
+ * req.params.id (order_id)
+ */
+export const getOrderByClientId = async (req, res) => {
+    try {
+        const id = req.params.id;
+        if (isNaN(id)) {
+            return res.status(400).json({
+                error: 'The order ID is not valid.'
+            });
+        }
+        
+        const order = await OrderDAO.getByClientId(id);
+        
+        if (!order) {
+            return res.status(404).json({
+                error: `Order with ID ${id} not found.`
+            });
+        }
+        
+        return res.status(200).json(order);
+
+    } catch (err) {
+        console.error(`Error in getOrderById: ${err.message}`);
+        return res.status(500).json({
+            error: err.message
+        });
+    }
+};
+
+/**
  * Gets all orders.
  */
 export const getAllOrders = async (req, res) => {
@@ -167,30 +198,30 @@ export const updateOrderStatus = async (req, res) => {
                 error: 'The order ID is not valid.'
             });
         }
-        
+
         const { newState, pickupCode, pickupDate } = req.body;
 
-        if (!newState) {
+        if (!newState && !pickupCode && !pickupDate) {
             return res.status(400).json({
-                error: 'The "newState" field is required.'
+                error: 'At least one field is required.'
             });
         }
 
-        if (!Object.values(ORDER_STATES).includes(newState)) {
+        if (newState && !Object.values(ORDER_STATES).includes(newState)) {
             return res.status(400).json({
                 error: `Invalid order state: ${newState}`
             });
         }
-        
-        await OrderDAO.updateState(id, newState, pickupCode, pickupDate);
-        
+
+        await OrderDAO.updateState(id, newState || null, pickupCode || null, pickupDate || null);
+
         const updatedOrder = await OrderDAO.getById(id);
         return res.status(200).json(updatedOrder);
 
     } catch (err) {
-        console.error(`Error in updateOrderStatus: ${err.message}`);
         return res.status(500).json({
             error: err.message
         });
     }
 };
+
